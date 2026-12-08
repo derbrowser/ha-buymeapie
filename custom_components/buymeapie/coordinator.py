@@ -110,7 +110,13 @@ class BuyMeAPieCoordinator(DataUpdateCoordinator[BuyMeAPieData]):
                 changed = True
             data[list_id] = {
                 "name": lst.get("name") or list_id,
-                "items": [item for item in its if str(item["id"]) not in ghosts],
+                # The API soft-deletes items ("deleted": true) and keeps
+                # returning them as history; they must not show up as open.
+                "items": [
+                    item
+                    for item in its
+                    if str(item["id"]) not in ghosts and not item.get("deleted")
+                ],
             }
         if changed:
             await self._async_save_ghosts()
